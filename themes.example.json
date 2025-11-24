@@ -1,0 +1,47 @@
+{
+  "catppuccin": {
+    "name": "catppuccin",
+    "cursor_fg": "#1e1e2e",
+    "cursor_bg": "#a6e3a1",
+    "selected_line_fg": "#1e1e2e",
+    "selected_line_bg": "#a6e3a1",
+    "current_mark_fg": "#89b4fa",
+    "title_fg": "#f9e2af"
+  },
+  "dracula": {
+    "name": "dracula",
+    "cursor_fg": "#282a36",
+    "cursor_bg": "#50fa7b",
+    "selected_line_fg": "#282a36",
+    "selected_line_bg": "#50fa7b",
+    "current_mark_fg": "#8be9fd",
+    "title_fg": "#f1fa8c"
+  },
+  "nord": {
+    "name": "nord",
+    "cursor_fg": "#2e3440",
+    "cursor_bg": "#88c0d0",
+    "selected_line_fg": "#2e3440",
+    "selected_line_bg": "#88c0d0",
+    "current_mark_fg": "#81a1c1",
+    "title_fg": "#ebcb8b"
+  },
+  "gruvbox": {
+    "name": "gruvbox",
+    "cursor_fg": "#282828",
+    "cursor_bg": "#b8bb26",
+    "selected_line_fg": "#282828",
+    "selected_line_bg": "#b8bb26",
+    "current_mark_fg": "#83a598",
+    "title_fg": "#fabd2f"
+  },
+  "custom": {
+    "name": "custom",
+    "cursor_fg": "#000000",
+    "cursor_bg": "#00ff00",
+    "selected_line_fg": "#ffffff",
+    "selected_line_bg": "#0000ff",
+    "current_mark_fg": "#ff00ff",
+    "title_fg": "#ffff00"
+  }
+}
