@@ -32,6 +32,13 @@ go install
 sudo cp awsRegion /usr/local/bin/
 ```
 
+### Homebrew (macOS / Linux)
+
+```zsh
+brew tap vincent119/tap
+brew install awsRegionChange
+```
+
 ## 使用方式
 
 ### 基本用法
