@@ -72,10 +72,10 @@ awsRegion() {
 
   local exports
   exports="$(awsRegionChange)"
-  local status=$?
+  local exit_code=$?
 
-  if [[ $status -ne 0 ]]; then
-    return $status
+  if [[ $exit_code -ne 0 ]]; then
+    return $exit_code
   fi
 
   if [[ -n "$exports" ]]; then
