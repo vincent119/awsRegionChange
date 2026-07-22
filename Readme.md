@@ -1,21 +1,21 @@
 # AWS Region Change
 
-互動式 AWS Profile 與 Region 切換工具，使用 Go、Bubble Tea 與 Lipgloss 開發。
+[繁體中文](README.zh-TW.md)
 
 Interactive AWS Profile and Region switcher built with Go, Bubble Tea, and Lipgloss.
 
-## 功能特色 / Features
+## Features
 
-- **TUI 介面 / TUI interface**：在終端機中以鍵盤快速操作。
-- **快速切換 / Fast switching**：使用上下鍵選擇 AWS Profile。
-- **目前狀態標示 / Current profile marker**：啟動時標示目前 `AWS_PROFILE`。
-- **Shell 整合 / Shell integration**：輸出可由 shell `eval` 套用的 export 指令。
-- **額外 env / Extra env**：可依 profile 同步切換 `VAULT_ADDR` 等非 AWS 環境變數。
-- **內建主題 / Built-in themes**：支援 `catppuccin`、`dracula`、`nord`、`gruvbox`。
+- TUI interface for keyboard-driven terminal operation.
+- Fast AWS Profile switching with arrow keys.
+- Current profile marker based on `AWS_PROFILE`.
+- Shell integration through export commands that can be applied with `eval`.
+- Profile-specific extra environment variables such as `VAULT_ADDR`.
+- Built-in themes: `catppuccin`, `dracula`, `nord`, and `gruvbox`.
 
-## 安裝 / Installation
+## Installation
 
-### 從原始碼編譯 / Build from source
+### Build from source
 
 ```bash
 git clone <repository-url>
@@ -23,13 +23,11 @@ cd awsRegionChange
 go build -o awsRegionChange
 ```
 
-### 安裝到系統路徑 / Install to PATH
+### Install to PATH
 
 ```bash
 go install
 ```
-
-或手動複製編譯後的執行檔：
 
 Or copy the built binary manually:
 
@@ -51,21 +49,17 @@ scoop bucket add vincent119 https://github.com/vincent119/scoop-bucket
 scoop install awsRegionChange
 ```
 
-## 使用方式 / Usage
+## Usage
 
-### 基本用法 / Basic usage
+### Basic usage
 
 ```bash
 awsRegionChange
 ```
 
-直接執行只會輸出 export 指令。因為子行程無法直接修改父層 shell 的環境變數，若要讓目前 shell 生效，請使用下方 shell function。
-
 Running the binary directly only prints export commands. To update the current shell, use the shell function below.
 
-### Shell 函數整合 / Shell function
-
-請加入 `~/.zshrc` 或 `~/.bashrc`：
+### Shell function
 
 Add this to `~/.zshrc` or `~/.bashrc`:
 
@@ -90,17 +84,13 @@ awsRegion() {
 }
 ```
 
-重新載入 shell 設定：
-
 Reload your shell configuration:
 
 ```bash
 source ~/.zshrc  # or source ~/.bashrc
 ```
 
-## 主題設定 / Themes
-
-使用環境變數指定主題：
+## Themes
 
 Select a theme with an environment variable:
 
@@ -108,14 +98,12 @@ Select a theme with an environment variable:
 export AWS_REGION_CHANGE_THEME="dracula"
 ```
 
-可選主題 / Available themes:
+Available themes:
 
-- `catppuccin`：柔和高對比配色 / soft high-contrast palette
-- `dracula`：高辨識度暗色配色 / recognizable dark palette
-- `nord`：冷色系低干擾配色 / low-noise cool palette
-- `gruvbox`：溫暖復古配色 / warm retro palette
-
-在 TUI 中按 `t` 可切換主題，選擇會儲存到：
+- `catppuccin`: soft high-contrast palette
+- `dracula`: recognizable dark palette
+- `nord`: low-noise cool palette
+- `gruvbox`: warm retro palette
 
 Press `t` in the TUI to cycle themes. The selected theme is saved to:
 
@@ -123,15 +111,13 @@ Press `t` in the TUI to cycle themes. The selected theme is saved to:
 ~/.aws/aws-region-change-pref.json
 ```
 
-自訂主題檔案：
-
 Custom theme file:
 
 ```text
 ~/.aws/aws-region-change-theme.json
 ```
 
-範例 / Example:
+Example:
 
 ```json
 {
@@ -147,9 +133,7 @@ Custom theme file:
 }
 ```
 
-## 額外環境變數 / Extra environment variables
-
-如果某些環境變數需要隨 AWS Profile 一起切換，可以建立 YAML 設定檔：
+## Extra Environment Variables
 
 Create this YAML file if extra environment variables should change with the selected AWS Profile:
 
@@ -157,7 +141,7 @@ Create this YAML file if extra environment variables should change with the sele
 ~/.aws/aws-region-change-env.yaml
 ```
 
-範例 / Example:
+Example:
 
 ```yaml
 profiles:
@@ -174,15 +158,11 @@ profiles:
       value: https://vault-prod.example.com
 ```
 
-選擇 `project-alpha-dev-profile` 時，程式會額外輸出：
-
 When `project-alpha-dev-profile` is selected, the tool also prints:
 
 ```bash
 export VAULT_ADDR="https://vault-dev.example.com"
 ```
-
-YAML 檔不存在時不影響 AWS Profile 切換。設定檔路徑可透過環境變數覆蓋：
 
 Missing YAML files do not affect AWS Profile switching. Override the path with:
 
@@ -190,48 +170,36 @@ Missing YAML files do not affect AWS Profile switching. Override the path with:
 export AWS_REGION_CHANGE_EXTRA_ENV_FILE="$HOME/.config/aws-region-change/env.yaml"
 ```
 
-此 YAML 應只放非機密設定，例如 `VAULT_ADDR`、`TF_WORKSPACE`、`KUBE_NAMESPACE`。不要放 token、密碼、API key 或 AWS secret。
-
 Only store non-secret values such as `VAULT_ADDR`, `TF_WORKSPACE`, or `KUBE_NAMESPACE`. Do not store tokens, passwords, API keys, or AWS secrets.
 
-## TUI 操作 / TUI controls
-
-Profile 列表畫面：
+## TUI Controls
 
 Profile list:
 
-- `↑/↓` 或 `k/j`：移動游標 / move cursor
-- `Enter`：選擇 Profile 並套用 / select profile and apply
-- `e`：管理目前 Profile 的額外 env / edit extra env for current profile
-- `t`：切換主題 / cycle theme
-- `q` 或 `Ctrl+C`：退出 / quit
-
-額外 env 管理畫面：
+- `↑/↓` or `k/j`: move cursor
+- `Enter`: select profile and apply
+- `e`: edit extra env for current profile
+- `t`: cycle theme
+- `q` or `Ctrl+C`: quit
 
 Extra env editor:
 
-- `↑/↓` 或 `k/j`：移動 env 游標 / move env cursor
-- `a`：新增 env / add env
-- `Enter`：編輯目前 env / edit selected env
-- `d`：刪除目前 env / delete selected env
-- `s`：寫入 YAML / save YAML
-- `Esc`：放棄未儲存變更並返回 / discard unsaved changes and return
-
-新增或編輯 env 時：
+- `↑/↓` or `k/j`: move env cursor
+- `a`: add env
+- `Enter`: edit selected env
+- `d`: delete selected env
+- `s`: save YAML
+- `Esc`: discard unsaved changes and return
 
 When adding or editing env:
 
-- `Tab`：切換 `name` 與 `value` 欄位 / switch between `name` and `value`
-- `Enter`：確認欄位；在 `value` 欄位會完成編輯 / confirm field; completes edit on `value`
-- `Esc`：取消本次新增或修改 / cancel current add or edit
-
-程式會以結構化方式讀寫 YAML，但不保證保留 YAML 註解。
+- `Tab`: switch between `name` and `value`
+- `Enter`: confirm field; completes edit on `value`
+- `Esc`: cancel current add or edit
 
 The tool writes structured YAML and does not preserve YAML comments.
 
-## AWS 設定檔格式 / AWS config format
-
-程式讀取 `~/.aws/config`，支援標準格式與簡寫 section：
+## AWS Config Format
 
 The tool reads `~/.aws/config` and supports both standard and shorthand sections:
 
@@ -246,33 +214,29 @@ region = ap-northeast-1
 region = us-west-2
 ```
 
-`[profile dev]` 會對應到 `AWS_PROFILE=dev`。
-
 `[profile dev]` maps to `AWS_PROFILE=dev`.
 
-## 環境變數 / Environment variables
+## Environment Variables
 
-| 變數 / Variable | 說明 / Description | 預設值 / Default |
+| Variable | Description | Default |
 |---|---|---|
-| `AWS_REGION_CHANGE_EXTRA_ENV_FILE` | 額外 env YAML 路徑 / extra env YAML path | `~/.aws/aws-region-change-env.yaml` |
-| `AWS_REGION_CHANGE_THEME` | 主題名稱 / theme name | `catppuccin` |
+| `AWS_REGION_CHANGE_EXTRA_ENV_FILE` | Extra env YAML path | `~/.aws/aws-region-change-env.yaml` |
+| `AWS_REGION_CHANGE_THEME` | Theme name | `catppuccin` |
 
-## 發布 / Release
-
-GoReleaser 會產生 macOS、Linux、Windows artifacts，並更新 Homebrew Cask 與 Scoop manifest。
+## Release
 
 GoReleaser builds macOS, Linux, and Windows artifacts, and updates Homebrew Cask plus Scoop manifests.
 
-## 依賴套件 / Dependencies
+## Dependencies
 
 - [Bubble Tea](https://github.com/charmbracelet/bubbletea)
 - [Lipgloss](https://github.com/charmbracelet/lipgloss)
 - [yaml.v3](https://gopkg.in/yaml.v3)
 
-## 授權 / License
+## License
 
 MIT License
 
-## 作者 / Author
+## Author
 
 Vincent
