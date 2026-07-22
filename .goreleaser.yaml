@@ -16,15 +16,24 @@ before:
     - go generate ./...
 
 builds:
-  - env:
+  - id: awsRegionChange
+    binary: awsRegionChange
+    env:
       - CGO_ENABLED=0
-    goos:
-      - linux
-      - windows
-      - darwin
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
 
 archives:
-  - formats: [tar.gz]
+  - ids:
+      - awsRegionChange
+    formats: [tar.gz]
     # this name template makes the OS and Arch compatible with the results of `uname`.
     name_template: >-
       {{ .ProjectName }}_
@@ -40,27 +49,62 @@ archives:
 
 changelog:
   sort: asc
+  groups:
+    - title: Features / 新功能
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: Fixes / 修正
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 1
+    - title: Documentation / 文件
+      regexp: "^.*docs[(\\w)]*:+.*$"
+      order: 2
+    - title: Other / 其他
+      order: 999
   filters:
     exclude:
-      - "^docs:"
       - "^test:"
 
 release:
+  header: |
+    ## Release notes / 發布說明
+
+    此版本包含下列變更。
+
+    This release includes the following changes.
   footer: >-
 
     ---
 
     Released by [GoReleaser](https://github.com/goreleaser/goreleaser).
 
-brews:
-  - repository:
+    由 [GoReleaser](https://github.com/goreleaser/goreleaser) 發布。
+
+homebrew_casks:
+  - name: awsRegionChange
+    repository:
       owner: vincent119
       name: homebrew-tap
-    directory: Formula
+    directory: Casks
     homepage: https://github.com/vincent119/awsRegionChange
     description: Interactive AWS Profile and Region switcher with TUI
     license: MIT
-    install: |
-      bin.install "awsRegionChange"
-    test: |
-      system "#{bin}/awsRegionChange", "--version"
+    binaries:
+      - awsRegionChange
+    hooks:
+      post:
+        install: |
+          if OS.mac?
+            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/awsRegionChange"]
+          end
+
+scoops:
+  - name: awsRegionChange
+    directory: bucket
+    repository:
+      owner: vincent119
+      name: scoop-bucket
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    homepage: https://github.com/vincent119/awsRegionChange
+    description: Interactive AWS Profile and Region switcher with TUI
+    license: MIT

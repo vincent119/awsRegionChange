@@ -1,37 +1,37 @@
 {
   "catppuccin": {
     "name": "catppuccin",
-    "cursor_fg": "#1e1e2e",
-    "cursor_bg": "#a6e3a1",
-    "selected_line_fg": "#1e1e2e",
-    "selected_line_bg": "#a6e3a1",
-    "current_mark_fg": "#89b4fa",
+    "cursor_fg": "#11111b",
+    "cursor_bg": "#f5c2e7",
+    "selected_line_fg": "#11111b",
+    "selected_line_bg": "#cba6f7",
+    "current_mark_fg": "#94e2d5",
     "title_fg": "#f9e2af"
   },
   "dracula": {
     "name": "dracula",
     "cursor_fg": "#282a36",
-    "cursor_bg": "#50fa7b",
+    "cursor_bg": "#ff79c6",
     "selected_line_fg": "#282a36",
-    "selected_line_bg": "#50fa7b",
+    "selected_line_bg": "#bd93f9",
     "current_mark_fg": "#8be9fd",
     "title_fg": "#f1fa8c"
   },
   "nord": {
     "name": "nord",
     "cursor_fg": "#2e3440",
-    "cursor_bg": "#88c0d0",
+    "cursor_bg": "#ebcb8b",
     "selected_line_fg": "#2e3440",
     "selected_line_bg": "#88c0d0",
-    "current_mark_fg": "#81a1c1",
+    "current_mark_fg": "#a3be8c",
     "title_fg": "#ebcb8b"
   },
   "gruvbox": {
     "name": "gruvbox",
     "cursor_fg": "#282828",
-    "cursor_bg": "#b8bb26",
+    "cursor_bg": "#fabd2f",
     "selected_line_fg": "#282828",
-    "selected_line_bg": "#b8bb26",
+    "selected_line_bg": "#83a598",
     "current_mark_fg": "#83a598",
     "title_fg": "#fabd2f"
   },

@@ -1,117 +1,137 @@
 # AWS Region Change
 
-一個互動式的 AWS Profile 與 Region 切換工具,使用 Go 和 Bubble Tea 框架開發。
+互動式 AWS Profile 與 Region 切換工具，使用 Go、Bubble Tea 與 Lipgloss 開發。
 
-## 功能特色
+Interactive AWS Profile and Region switcher built with Go, Bubble Tea, and Lipgloss.
 
-- 🎨 **美觀的 TUI 介面**：使用 Bubble Tea 和 Lipgloss 打造的終端使用者介面
-- ⚡ **快速切換**：透過鍵盤上下鍵快速選擇 AWS Profile
-- 📍 **自動定位**：啟動時自動定位到當前使用的 Profile
-- 🔄 **環境變數設定**：自動產生 export 指令並寫入環境檔案
-- 🎯 **視覺標示**：清楚標示當前使用的 Profile
+## 功能特色 / Features
 
-## 安裝
+- **TUI 介面 / TUI interface**：在終端機中以鍵盤快速操作。
+- **快速切換 / Fast switching**：使用上下鍵選擇 AWS Profile。
+- **目前狀態標示 / Current profile marker**：啟動時標示目前 `AWS_PROFILE`。
+- **Shell 整合 / Shell integration**：輸出可由 shell `eval` 套用的 export 指令。
+- **額外 env / Extra env**：可依 profile 同步切換 `VAULT_ADDR` 等非 AWS 環境變數。
+- **內建主題 / Built-in themes**：支援 `catppuccin`、`dracula`、`nord`、`gruvbox`。
 
-### 從原始碼編譯
+## 安裝 / Installation
+
+### 從原始碼編譯 / Build from source
 
 ```bash
 git clone <repository-url>
 cd awsRegionChange
-go build -o awsRegion
+go build -o awsRegionChange
 ```
 
-### 安裝到系統路徑
+### 安裝到系統路徑 / Install to PATH
 
 ```bash
 go install
 ```
 
-或手動複製編譯後的執行檔到 PATH 中的目錄：
+或手動複製編譯後的執行檔：
+
+Or copy the built binary manually:
 
 ```bash
-sudo cp awsRegion /usr/local/bin/
+sudo cp awsRegionChange /usr/local/bin/
 ```
 
 ### Homebrew (macOS / Linux)
 
 ```zsh
 brew tap vincent119/tap
-brew install awsRegionChange
+brew install --cask awsregionchange
 ```
 
-## 使用方式
+### Scoop (Windows)
 
-### 基本用法
+```powershell
+scoop bucket add vincent119 https://github.com/vincent119/scoop-bucket
+scoop install awsRegionChange
+```
 
-直接執行程式：
+## 使用方式 / Usage
+
+### 基本用法 / Basic usage
 
 ```bash
-awsRegion
+awsRegionChange
 ```
 
-### Shell 函數整合（推薦）
+直接執行只會輸出 export 指令。因為子行程無法直接修改父層 shell 的環境變數，若要讓目前 shell 生效，請使用下方 shell function。
 
-為了讓環境變數在當前 shell 中生效,建議在你的 shell 設定檔中加入以下函數：
+Running the binary directly only prints export commands. To update the current shell, use the shell function below.
 
-#### Zsh (~/.zshrc) / Bash (~/.bashrc)
+### Shell 函數整合 / Shell function
+
+請加入 `~/.zshrc` 或 `~/.bashrc`：
+
+Add this to `~/.zshrc` or `~/.bashrc`:
 
 ```bash
 awsRegion() {
-  if ! command -v awsRegionChange &> /dev/null; then
+  if ! command -v awsRegionChange >/dev/null 2>&1; then
     echo "awsRegionChange not found. Please build/install it first."
     return 1
   fi
-  local env_file="${AWS_REGION_CHANGE_ENV_FILE:-$HOME/.aws/aws-region-change.env}"
 
-  awsRegionChange
-  if [[ -f "$env_file" ]]; then
-    local exports
-    exports=$(<"$env_file")
-    if [[ -n "$exports" ]]; then
-      eval "$exports"
-    else
-      echo "No changes to AWS profile/region."
-    fi
-  else
-    echo "No env file generated: $env_file"
+  local exports
+  exports="$(awsRegionChange)"
+  local status=$?
+
+  if [[ $status -ne 0 ]]; then
+    return $status
+  fi
+
+  if [[ -n "$exports" ]]; then
+    eval "$exports"
   fi
 }
 ```
 
-設定完成後重新載入設定檔：
+重新載入 shell 設定：
+
+Reload your shell configuration:
 
 ```bash
-source ~/.zshrc  # 或 source ~/.bashrc
+source ~/.zshrc  # or source ~/.bashrc
 ```
 
-### 自訂環境檔案路徑
+## 主題設定 / Themes
 
-預設會將 export 指令寫入 `~/.aws/aws-region-change.env`,你可以透過環境變數自訂路徑：
+使用環境變數指定主題：
+
+Select a theme with an environment variable:
 
 ```bash
-export AWS_REGION_CHANGE_ENV_FILE="$HOME/.config/aws/env"
+export AWS_REGION_CHANGE_THEME="dracula"
 ```
 
-### 主題設定
+可選主題 / Available themes:
 
-程式支援多種內建主題,可透過環境變數切換：
+- `catppuccin`：柔和高對比配色 / soft high-contrast palette
+- `dracula`：高辨識度暗色配色 / recognizable dark palette
+- `nord`：冷色系低干擾配色 / low-noise cool palette
+- `gruvbox`：溫暖復古配色 / warm retro palette
 
-```bash
-export AWS_REGION_CHANGE_THEME="dracula"  # 可選: catppuccin, dracula, nord, gruvbox
+在 TUI 中按 `t` 可切換主題，選擇會儲存到：
+
+Press `t` in the TUI to cycle themes. The selected theme is saved to:
+
+```text
+~/.aws/aws-region-change-pref.json
 ```
 
-**注意**：在程式執行時按 `t` 鍵切換的主題會自動儲存到 `~/.aws/aws-region-change-pref.json`，下次執行時會記住您的選擇。環境變數 `AWS_REGION_CHANGE_THEME` 的優先級高於儲存的偏好設定。
+自訂主題檔案：
 
-#### 內建主題
+Custom theme file:
 
-- **catppuccin**（預設）- 柔和的莫蘭迪色系
-- **dracula** - 經典的 Dracula 配色
-- **nord** - 清爽的北歐風配色
-- **gruvbox** - 溫暖的復古配色
+```text
+~/.aws/aws-region-change-theme.json
+```
 
-#### 自訂主題
-
-建立 `~/.aws/aws-region-change-theme.json` 檔案來定義自己的主題：
+範例 / Example:
 
 ```json
 {
@@ -127,45 +147,93 @@ export AWS_REGION_CHANGE_THEME="dracula"  # 可選: catppuccin, dracula, nord, g
 }
 ```
 
-然後設定環境變數使用：
+## 額外環境變數 / Extra environment variables
 
-```bash
-export AWS_REGION_CHANGE_THEME="mytheme"
+如果某些環境變數需要隨 AWS Profile 一起切換，可以建立 YAML 設定檔：
+
+Create this YAML file if extra environment variables should change with the selected AWS Profile:
+
+```text
+~/.aws/aws-region-change-env.yaml
 ```
 
-顏色說明：
+範例 / Example:
 
-- `cursor_fg/bg` - 游標符號（▶）的前景/背景色
-- `selected_line_fg/bg` - 選中行的前景/背景色
-- `current_mark_fg` - [current] 標記的顏色
-- `title_fg` - 標題文字顏色
+```yaml
+profiles:
+  project-alpha-dev-profile:
+    - name: VAULT_ADDR
+      value: https://vault-dev.example.com
 
-## 操作說明
+  project-alpha-staging-profile:
+    - name: VAULT_ADDR
+      value: https://vault-staging.example.com
 
-啟動程式後,你會看到所有 AWS Profile 的列表：
+  project-alpha-prod-profile:
+    - name: VAULT_ADDR
+      value: https://vault-prod.example.com
+```
 
-- **↑/↓ 或 k/j**：上下移動游標
-- **Enter**：選擇 Profile 並套用設定
-- **t**：切換主題（即時預覽不同配色）
-- **q 或 Ctrl+C**：退出程式
+選擇 `project-alpha-dev-profile` 時，程式會額外輸出：
 
-選擇 Profile 後,程式會：
+When `project-alpha-dev-profile` is selected, the tool also prints:
 
-1. 將 export 指令寫入環境檔案
-2. 在 stdout 輸出 export 指令（方便手動複製）
-3. 設定以下環境變數：
-   - `AWS_PROFILE`
-   - `AWS_REGION`
-   - `AWS_DEFAULT_REGION`
+```bash
+export VAULT_ADDR="https://vault-dev.example.com"
+```
 
-## 需求
+YAML 檔不存在時不影響 AWS Profile 切換。設定檔路徑可透過環境變數覆蓋：
 
-- Go 1.25.4 或更高版本
-- AWS CLI 設定檔（`~/.aws/config`）
+Missing YAML files do not affect AWS Profile switching. Override the path with:
 
-## 設定檔格式
+```bash
+export AWS_REGION_CHANGE_EXTRA_ENV_FILE="$HOME/.config/aws-region-change/env.yaml"
+```
 
-程式會讀取 `~/.aws/config` 檔案,支援標準的 AWS CLI 設定格式：
+此 YAML 應只放非機密設定，例如 `VAULT_ADDR`、`TF_WORKSPACE`、`KUBE_NAMESPACE`。不要放 token、密碼、API key 或 AWS secret。
+
+Only store non-secret values such as `VAULT_ADDR`, `TF_WORKSPACE`, or `KUBE_NAMESPACE`. Do not store tokens, passwords, API keys, or AWS secrets.
+
+## TUI 操作 / TUI controls
+
+Profile 列表畫面：
+
+Profile list:
+
+- `↑/↓` 或 `k/j`：移動游標 / move cursor
+- `Enter`：選擇 Profile 並套用 / select profile and apply
+- `e`：管理目前 Profile 的額外 env / edit extra env for current profile
+- `t`：切換主題 / cycle theme
+- `q` 或 `Ctrl+C`：退出 / quit
+
+額外 env 管理畫面：
+
+Extra env editor:
+
+- `↑/↓` 或 `k/j`：移動 env 游標 / move env cursor
+- `a`：新增 env / add env
+- `Enter`：編輯目前 env / edit selected env
+- `d`：刪除目前 env / delete selected env
+- `s`：寫入 YAML / save YAML
+- `Esc`：放棄未儲存變更並返回 / discard unsaved changes and return
+
+新增或編輯 env 時：
+
+When adding or editing env:
+
+- `Tab`：切換 `name` 與 `value` 欄位 / switch between `name` and `value`
+- `Enter`：確認欄位；在 `value` 欄位會完成編輯 / confirm field; completes edit on `value`
+- `Esc`：取消本次新增或修改 / cancel current add or edit
+
+程式會以結構化方式讀寫 YAML，但不保證保留 YAML 註解。
+
+The tool writes structured YAML and does not preserve YAML comments.
+
+## AWS 設定檔格式 / AWS config format
+
+程式讀取 `~/.aws/config`，支援標準格式與簡寫 section：
+
+The tool reads `~/.aws/config` and supports both standard and shorthand sections:
 
 ```ini
 [default]
@@ -174,26 +242,37 @@ region = us-east-1
 [profile dev]
 region = ap-northeast-1
 
-[profile prod]
+[project-alpha-prod-profile]
 region = us-west-2
 ```
 
-## 環境變數
+`[profile dev]` 會對應到 `AWS_PROFILE=dev`。
 
-| 變數名稱 | 說明 | 預設值 |
-|---------|------|--------|
-| `AWS_REGION_CHANGE_ENV_FILE` | 環境變數輸出檔案路徑 | `~/.aws/aws-region-change.env` |
-| `AWS_REGION_CHANGE_THEME` | 主題名稱 | `catppuccin` |
+`[profile dev]` maps to `AWS_PROFILE=dev`.
 
-## 依賴套件
+## 環境變數 / Environment variables
 
-- [Bubble Tea](https://github.com/charmbracelet/bubbletea) - 終端使用者介面框架
-- [Lipgloss](https://github.com/charmbracelet/lipgloss) - 終端樣式美化
+| 變數 / Variable | 說明 / Description | 預設值 / Default |
+|---|---|---|
+| `AWS_REGION_CHANGE_EXTRA_ENV_FILE` | 額外 env YAML 路徑 / extra env YAML path | `~/.aws/aws-region-change-env.yaml` |
+| `AWS_REGION_CHANGE_THEME` | 主題名稱 / theme name | `catppuccin` |
 
-## 授權
+## 發布 / Release
+
+GoReleaser 會產生 macOS、Linux、Windows artifacts，並更新 Homebrew Cask 與 Scoop manifest。
+
+GoReleaser builds macOS, Linux, and Windows artifacts, and updates Homebrew Cask plus Scoop manifests.
+
+## 依賴套件 / Dependencies
+
+- [Bubble Tea](https://github.com/charmbracelet/bubbletea)
+- [Lipgloss](https://github.com/charmbracelet/lipgloss)
+- [yaml.v3](https://gopkg.in/yaml.v3)
+
+## 授權 / License
 
 MIT License
 
-## 作者
+## 作者 / Author
 
 Vincent
