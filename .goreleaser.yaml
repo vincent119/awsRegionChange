@@ -104,7 +104,7 @@ scoops:
     repository:
       owner: vincent119
       name: scoop-bucket
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      token: "{{ .Env.GITHUB_TOKEN }}"
     homepage: https://github.com/vincent119/awsRegionChange
     description: Interactive AWS Profile and Region switcher with TUI
     license: MIT
